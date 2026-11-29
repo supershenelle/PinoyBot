@@ -66,6 +66,6 @@ def extract_features(tokens, i):
     # Feature 10: The duplicate words =================================
 
     # Feature 11: if non-alphabetic word yung string (punctuation only)
-    features["is_non_alphabetic"] = bool(word) and not any(char.isalphabetic() for char in word)
+    features["is_non_alphabetic"] = bool(word) and not any(char.isalpha() for char in word)
     
     return features
