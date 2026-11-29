@@ -12,7 +12,7 @@ import os
 import pickle
 from typing import List
 
-from features import extract_features 
+from features import extract_features, clean
 
 # Main tagging function
 def tag_language(tokens: List[str]) -> List[str]:
@@ -31,7 +31,7 @@ def tag_language(tokens: List[str]) -> List[str]:
     _HERE = os.path.dirname(os.path.abspath(__file__))
 
     # loading of the files
-    with open(os.pth.join(_HERE, "model.pkl"), "rb") as f:
+    with open(os.path.join(_HERE, "model.pkl"), "rb") as f:
         model = pickle.load(f)
     with open(os.path.join(_HERE, "vectorizer.pkl"), "rb") as f:
         vectorizer = pickle.load(f)
@@ -42,7 +42,7 @@ def tag_language(tokens: List[str]) -> List[str]:
     #    Example: features = ... (your feature extraction logic here)
     feats = []
     for i in range(len(tokens)):
-        feats.append(extract_features(tokens, i))
+        feats.append(clean(extract_features(tokens, i)))
 
     feature_matrix = vectorizer.transform(feats)
 
@@ -52,18 +52,20 @@ def tag_language(tokens: List[str]) -> List[str]:
 
     # 4. Convert the predictions to a list of strings ("ENG", "FIL", or "OTH")
     #    Example: tags = [str(tag) for tag in predicted]
+    tags = [str(tag) for tag in encoder.inverse_transform(predicted)]
 
     # 5. Return the list of tags
     #    return tags
+    return tags
 
     # You can define other functions, import new libraries, or add other Python files as needed, as long as
     # the tag_language function is retained and correctly accomplishes the expected task.
 
     # Currently, the bot just tags every token as FIL. Replace this with your more intelligent predictions.
-    return ['FIL' for i in tokens]
 
 if __name__ == "__main__":
     # Example usage
     example_tokens = ["Love", "kita", "."]
     print("Tokens:", example_tokens)
     tags = tag_language(example_tokens)
+    print("Tags:", tags)
