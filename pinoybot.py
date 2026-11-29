@@ -12,6 +12,8 @@ import os
 import pickle
 from typing import List
 
+from features import extract_features 
+
 # Main tagging function
 def tag_language(tokens: List[str]) -> List[str]:
     """
@@ -24,6 +26,17 @@ def tag_language(tokens: List[str]) -> List[str]:
     # 1. Load your trained model from disk (e.g., using pickle or joblib)
     #    Example: with open('trained_model.pkl', 'rb') as f: model = pickle.load(f)
     #    (Replace with your actual model loading code)
+
+    # pang retrieve lang ng folder kung asan ung files (minirror ko lang sa import os na nakalagay na)
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+
+    # loading of the files
+    with open(os.pth.join(_HERE, "model.pkl"), "rb") as f:
+        model = pickle.load(f)
+    with open(os.path.join(_HERE, "vectorizer.pkl"), "rb") as f:
+        vectorizer = pickle.load(f)
+    with open(os.path.join(_HERE, "label_encoder.pkl"), "rb") as f:
+        encoder = pickle.load(f)
 
     # 2. Extract features from the input tokens to create the feature matrix
     #    Example: features = ... (your feature extraction logic here)
