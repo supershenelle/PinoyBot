@@ -60,8 +60,6 @@ def extract_features(tokens, i):
     
     # Feature 9: Non-Abakada letters =================================
     features["non_abakada"] = any(char in NON_ABAKADA for char in lower_word)
-    
-    # Feature 10: The duplicate words =================================
 
     # Feature 11: if non-alphabetic word yung string (punctuation only)
     features["is_non_alphabetic"] = bool(word) and not any(char.isalpha() for char in word)
@@ -70,6 +68,17 @@ def extract_features(tokens, i):
     parts = lower_word.split("-")
     features["hyphen_redup"] = len(parts) == 2 and parts[0] == parts[1]
     features["syllable_redup"] = len(lower_word) >= 4 and lower_word[:2] == lower_word[2:4]
+    
+    # Feature 13: Capitalization of name and non-name proper nouns 
+    features["is_first"] = i == 0
+    features["mid_capitalized"] = word[:1].isupper() and i > 0
+    # this just helps divide yung english words from real names
+    
+    # Feature 14: Checks the beginning and ending letters of each words
+    for n in (1,2,3):
+        features[f"pre{n}"] = lower_word[:n]
+        features[f"suf{n}"] = lower_word[-n:]
+    #what this does lang is it helps with the start and end checkers kasi minsan nagkakaoverlap sa letters and nalilito yung bot
 
     return features
 
