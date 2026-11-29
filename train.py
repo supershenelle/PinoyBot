@@ -54,15 +54,28 @@ data = data.dropna(subset=["final_label"]).copy()
 #dictionary kung saan istostore mga extracted na features
 sentences = {}
 
-# sorts and groups the dataset by sentence_id 
+# groups the dataset by sentence_id and applies the extract_features function to each group
 for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("sentence_id"):
     tokens = group["word"].astype(str).tolist() # converts the words col in to a list of strings
     labels = group["final_label"].tolist() # converts the labels col in to a list of strings
 
-                                                            
+                                                                                # pos of words sa sentence
     sentences[sentence_id] = [(extract_features(tokens, i), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features
 
+# this returns yung dictionary keys of sentences which is yung sentence id(0, 1, 2, 3, ...)
+ids = list(sentences)
 
+# we used random_state = 42 dahil yun daw default value in data science
+# this seperates training and testing data into 70% training and 30% testing
+train_ids, temp_ids = train_test_split(ids, test_size=0.30, random_state=42)
+
+# this seperates the temp_ids into 50% validation and 50% testing (which makes it 15% validation and 15% testing of the original dataset)
+val_ids, test_ids = train_test_split(temp_ids, test_size=0.50, random_state=42)
+
+
+
+
+# X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 # # groups the dataset by sentence_id and applies the extract_features function to each group
 # for sentence_id, group in data.groupby("sentence_id", sort=False):
