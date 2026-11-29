@@ -40,9 +40,15 @@ def tag_language(tokens: List[str]) -> List[str]:
 
     # 2. Extract features from the input tokens to create the feature matrix
     #    Example: features = ... (your feature extraction logic here)
+    feats = []
+    for i in range(len(tokens)):
+        feats.append(extract_features(tokens, i))
+
+    feature_matrix = vectorizer.transform(feats)
 
     # 3. Use the model to predict the tags for each token
     #    Example: predicted = model.predict(features)
+    predicted = model.predict(feature_matrix)
 
     # 4. Convert the predictions to a list of strings ("ENG", "FIL", or "OTH")
     #    Example: tags = [str(tag) for tag in predicted]
