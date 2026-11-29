@@ -18,7 +18,7 @@ import pickle #para masave yung trained model into .pkl file na babasahin ni sok
 from sklearn.feature_extraction import DictVectorizer #gagamitin para maconvert yung dict features to numeric matrix for the model to understand
 
 
-from features import extract_features #Visualizes the trained decision tree
+from features import extract_features, clean #Visualizes the trained decision tree
 
 
 
@@ -45,11 +45,6 @@ def collect(id_list):
             if label is not None:
                 X.append(features); y.append(label)
     return X, y
-
-# helper func para tanggalin ung prev_word at next_word before ivectorize
-def clean(d):
-    return {k: v for k, v in d.items() if k not in ("prev_word", "next_word")}
-
 
 # DONT FORGET LAGAY YUNG PATH
 csv_file_path = "final_dataset.csv" #specify the file path
@@ -129,9 +124,10 @@ y_pred = decision_tree.predict(X_test_vec)
 print(y_pred)
 
 # displays if accurate ba prediction
-print("Accuracy:", accuracy_score(y_test, y_pred))
-print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
-print("\nClassification Report:\n", classification_report(y_test, y_pred))
+print("Accuracy:", accuracy_score(y_test_enc, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test_enc, y_pred))
+print("\nClassification Report:\n", classification_report(y_test_enc, y_pred, target_names=encoder.classes_))
+# note: y_test_enc nalang para it prints ENG/FI/OTH instead of its numerical equivalents 0/1/2
 
 # pang save ng model, vectorizer, and encoder as .pkl files para maload sa pinoybot.py once i call yung tag_language
 with open("model.pkl", "wb") as f:
