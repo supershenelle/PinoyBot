@@ -15,18 +15,24 @@ from sklearn.metrics import accuracy_score,confusion_matrix, classification_repo
 from sklearn.preprocessing import LabelEncoder #Converts categorical labels into numeric labels
 from sklearn.tree import plot_tree #Visualizes the trained decision tree
 
-# Determine labels using majority voting
+
+
+# Determine labels using majority voting 
 def get_majority_label(row):
     votes = row[["Group 1", "Group 2", "Group 3"]].dropna()
     counts = votes.value_counts()
 
+    # if walang linagay na label yung 3 groups (i think lahat naman linagyan nila label so pwede natin to tanggalin)
     if len(counts) == 0:
         return None
 
-    if (counts == counts.max()).sum() > 1:
-        return None  # Three-way tie: needs manual review
+    if (counts == counts.max()).sum() > 1: 
+        return None  # if may tie, return none
 
-    return counts.index[0]
+    return counts.index[0] #return label with highest count
+
+
+
 
 
 # DONT FORGET LAGAY YUNG PATH
@@ -37,6 +43,8 @@ language_prediction.info() # displays the info lang den of our dataset
 
 # Create a copy to preserve the original dataset
 data = language_prediction.copy()
+
+data["final_label"] = data.apply(get_majority_label, axis=1)
 
 # Initialize the LabelEncoder
 encoder = LabelEncoder()
