@@ -5,8 +5,6 @@ FEATURES.PY
 - Both the bot and the training script use this file to extract features from the data.
 """
 
-from pyexpat import features
-
 
 def extract_features(tokens, i):
     word = tokens[i]
@@ -19,7 +17,7 @@ def extract_features(tokens, i):
     features["length"] = len(word)
 
     # Feature 2: Is the word capitalized? ================================
-    features["is_capitalized"] = word[0].isupper()
+    features["is_capitalized"] = word[:1].isupper() # incase of an empty string
     features["is_all_caps"] = word.isupper()
 
     # Feature 3: Does the word contain digits? ============================
@@ -57,7 +55,7 @@ def extract_features(tokens, i):
     english_starts = ( "str", "th", "wh", "spl", "spr", "scr")
     english_endings = ("tion", "ing", "ly", "ed", "er", "ment", 
                        "ness", "less", "ity", "ful", "able", "ive", "sion", "ous")
-    features["start_end"] = lower_word.startswith(english_starts)
+    features["eng_start"] = lower_word.startswith(english_starts)
     features["eng_end"] = lower_word.endswith(english_endings)  
     
     # Feature 9: Non-Abakada letters =================================
@@ -74,3 +72,7 @@ def extract_features(tokens, i):
     features["syllable_redup"] = len(lower_word) >= 4 and lower_word[:2] == lower_word[2:4]
 
     return features
+
+# helper func para tanggalin ung prev_word at next_word before ivectorize
+def clean(d):
+    return {k: v for k, v in d.items() if k not in ("prev_word", "next_word")}
