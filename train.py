@@ -13,7 +13,10 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import train_test_split #Splits the dataset into training and test sets.
 from sklearn.metrics import accuracy_score,confusion_matrix, classification_report #Evaluates the model’s accuracy
 from sklearn.preprocessing import LabelEncoder #Converts categorical labels into numeric labels
-from sklearn.tree import plot_tree
+
+import pickle #para masave yung trained model into .pkl file na babasahin ni sokobot.py later
+from sklearn.feature_extraction import DictVectorizer #gagamitin para maconvert yung dict features to numeric matrix for the model to understand
+
 
 from features import extract_features #Visualizes the trained decision tree
 
@@ -43,10 +46,13 @@ def collect(id_list):
                 X.append(features); y.append(label)
     return X, y
 
+# helper func para tanggalin ung prev_word at next_word before ivectorize
+def clean(d):
+    return {k: v for k, v in d.items() if k not in ("prev_word", "next_word")}
 
 
 # DONT FORGET LAGAY YUNG PATH
-csv_file_path = "GUYS HINDI KO ALAM ANO PATH NG DATASET NATIN" #specify the file path
+csv_file_path = "final_dataset.csv" #specify the file path
 language_prediction = pd.read_csv(csv_file_path) # Read the CSV file into a DataFrame
 language_prediction.head() # Display the first five rows of the DataFrame
 language_prediction.info() # displays the info lang den of our dataset
@@ -68,48 +74,60 @@ for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("
     tokens = group["word"].astype(str).tolist() # converts the words col in to a list of strings
     labels = group["final_label"].tolist() # converts the labels col in to a list of strings
 
-                                                                                # pos of words sa sentence
-    sentences[sentence_id] = [(extract_features(tokens, i), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features
+    # pos of words sa sentence
+    # used yung clean na func before storing kasi if not di siya ma vevectorize since DictVectorize can only read numbers
+    sentences[sentence_id] = [(clean(extract_features(tokens, i)), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features
 
 # this returns yung dictionary keys of sentences which is yung sentence id(0, 1, 2, 3, ...)
 ids = list(sentences)
 
 # we used random_state = 42 dahil yun daw default value in data science
-# this divides training and testing data into 70% training and 30% testing
+# this seperates training and testing data into 70% training and 30% testing
 train_ids, temp_ids = train_test_split(ids, test_size=0.30, random_state=42)
 
-# this divides the temp_ids into 50% validation and 50% testing (which makes it 15% validation and 15% testing of the original dataset)
+# this seperates the temp_ids into 50% validation and 50% testing (which makes it 15% validation and 15% testing of the original dataset)
 val_ids, test_ids = train_test_split(temp_ids, test_size=0.50, random_state=42)
 
 # features and labels for training, validation, and testing sets
 X_train, y_train = collect(train_ids)
 X_val, y_val = collect(val_ids)
 X_test, y_test = collect(test_ids)
- 
+
+# dito gagawin yung vectorization(kinukuha yung numeric matrix from dict features)
+vectorizer = DictVectorizer(sparse = False)
+# fit_transform for the train para it will learn the columns
+X_train_vec = vectorizer.fit_transform(X_train)
+# transform lang for val and test para same layout
+X_val_vec = vectorizer.transform(X_val)
+X_test_vec = vectorizer.transform(X_test)
+
+# for encoding where yung labels gagawing numbers (ENG/FIL/OTH to 0/1/2)
+encoder = LabelEncoder()
+y_train_enc = encoder.fit_transform(y_train)
+y_val_enc = encoder.transform(y_val)
+y_test_enc = encoder.transform(y_test)
+
 
 decision_tree = DecisionTreeClassifier(random_state=42)
 # d2 na nagtratrain
-decision_tree.fit(X_train, y_train)
-# get parameters of the decision tree (rn its default)
-decision_tree.get_params()
+decision_tree.fit(X_train_vec, y_train_enc)
 # predict gamit test set
-y_pred = decision_tree.predict(X_test)
+y_pred = decision_tree.predict(X_test_vec)
 print(y_pred)
 
-########parameters we can change for decision tree###################
-# max_depth
-# min_samples_split
-# min_samples_leaf
-# min_weight_fraction_leaf
-# max_leaf_nodes
-# min_impurity_decrease
-# min_impurity_split
-#########################
-
-# displays if accurate ba prediction (performance matrix)
+# displays if accurate ba prediction
 print("Accuracy:", accuracy_score(y_test, y_pred))
 print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
 print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# pang save ng model, vectorizer, and encoder as .pkl files para maload sa pinoybot.py once i call yung tag_language
+with open("model.pkl", "wb") as f:
+    pickle.dump(decision_tree, f)
+with open("vectorizer.pkl", "wb") as f:
+    pickle.dump(vectorizer, f)
+with open("label_encoder.pkl", "wb") as f:
+    pickle.dump(encoder, f)
+
 
 
 
