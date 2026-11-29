@@ -68,6 +68,8 @@ data = data.dropna(subset=["final_label"]).copy()
 
 #dictionary kung saan istostore mga extracted na features
 sentences = {}
+# this is used for creating the table like don sa specs (mas readable). it will collect one dictionary per word
+rows = [] 
 
 # groups the dataset by sentence_id and applies the extract_features function to each group
 for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("sentence_id"):
@@ -76,7 +78,18 @@ for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("
 
     # pos of words sa sentence
     # used yung clean na func before storing kasi if not di siya ma vevectorize since DictVectorize can only read numbers
-    sentences[sentence_id] = [(clean(extract_features(tokens, i)), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features
+    sentences[sentence_id] = [(clean(extract_features(tokens, i)), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features and labels
+
+    # goes through every word in the sentence and extracts its features and labels
+    for i in range(len(tokens)):
+        row = {"sentence_id": sentence_id, "word": tokens[i]} #this just adds the sentence_id and word kasi don sa sentences na dict, di na sya sinama
+        row.update(clean(extract_features(tokens, i))) # this adds the features, cleans it, and merges it into row
+        row["label"] = labels[i] # inadd nya lang yung label
+        rows.append(row) # appends the row to rows 
+
+features_df = pd.DataFrame(rows) # this turns rows into a dataframe/table
+print(features_df.head()) #to check if gumagana lang it just prints the dataframe
+features_df.to_csv("features_table.csv", index=False)   # save dataframe to csv file
 
 # this returns yung dictionary keys of sentences which is yung sentence id(0, 1, 2, 3, ...)
 ids = list(sentences)
