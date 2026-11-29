@@ -12,6 +12,8 @@ def extract_features(tokens, i):
     word = tokens[i]
     lower_word = word.lower()
     features = {}
+    
+    NON_ABAKADA = ("cfjqvxzñ") # a set lang that has letters that arent in the filo alphabet
 
     # Feature 1: Word length =============================================
     features["length"] = len(word)
@@ -43,10 +45,23 @@ def extract_features(tokens, i):
 
     # Feature 7: Filipino language patterns ================================
     #add nlng kau guys if may namiss out ako
-    filipino_starts = ("nag", "mag", "pag", "ipa", "ka", "ma", "na")
+    filipino_starts = (
+        "nag", "mag", "pag", "ipa", "ka", "ma", "na", "ng",
+        "pang", "nang", "mang", "naka", "maka", "taga", "ika",
+        "napaka", "magka", "pinag")
+    filipino_endings = ("ng", "an", "hin")
     features["fil_start"] = lower_word.startswith(filipino_starts)
+    features["fil_end"] = lower_word.endswith(filipino_endings)
     
     # Feature 8: English language patterns =================================
-    english_endings = ("tion", "ing", "ly", "ed", "er")
+    english_starts = ( "str", "th", "wh", "spl", "spr", "scr")
+    english_endings = ("tion", "ing", "ly", "ed", "er", "ment", 
+                       "ness", "less", "ity", "ful", "able", "ive")
+    features["start_end"] = lower_word.startswith(english_starts)
     features["eng_end"] = lower_word.endswith(english_endings)  
     
+    # Feature 9: Non-Abakada letters =================================
+    features["non_abakada"] = any(char in NON_ABAKADA for char in lower_word)
+    
+    # Feature 10: The duplicate words =================================
+    return features
