@@ -33,6 +33,15 @@ def get_majority_label(row):
 
     return counts.index[0] #return label with highest count
 
+# collects the x = features and y = labels
+def collect(id_list):
+    X, y = [], []
+    # loops through the list of sentence IDs and extracts features and labels for each word in the sentences
+    for id in id_list:
+        for features, label in sentences[id]:
+            if label is not None:
+                X.append(features); y.append(label)
+    return X, y
 
 
 
@@ -72,9 +81,29 @@ train_ids, temp_ids = train_test_split(ids, test_size=0.30, random_state=42)
 # this seperates the temp_ids into 50% validation and 50% testing (which makes it 15% validation and 15% testing of the original dataset)
 val_ids, test_ids = train_test_split(temp_ids, test_size=0.50, random_state=42)
 
+# features and labels for training, validation, and testing sets
+X_train, y_train = collect(train_ids)
+X_val, y_val = collect(val_ids)
+X_test, y_test = collect(test_ids)
+
+
+decision_tree = DecisionTreeClassifier(random_state=42)
+# d2 na nagtratrain
+decision_tree.fit(X_train, y_train)
+# predict gamit test set
+y_pred = decision_tree.predict(X_test)
+print(y_pred)
+
+# displays if accurate ba prediction
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
 
 
 
+
+
+#------------------------------------------------------------------------------------------------------------------------------
 # X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 # # groups the dataset by sentence_id and applies the extract_features function to each group
