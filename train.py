@@ -13,13 +13,15 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import train_test_split #Splits the dataset into training and test sets.
 from sklearn.metrics import accuracy_score,confusion_matrix, classification_report #Evaluates the model’s accuracy
 from sklearn.preprocessing import LabelEncoder #Converts categorical labels into numeric labels
-from sklearn.tree import plot_tree #Visualizes the trained decision tree
+from sklearn.tree import plot_tree
+
+from features import extract_features #Visualizes the trained decision tree
 
 
 
 # Determine labels using majority voting 
 def get_majority_label(row):
-    votes = row[["Group 1", "Group 2", "Group 3"]].dropna()
+    votes = row[["Group 1", "Group 2", "Group 3"]].dropna() #drops missing values
     counts = votes.value_counts()
 
     # if walang linagay na label yung 3 groups (i think lahat naman linagyan nila label so pwede natin to tanggalin)
@@ -34,7 +36,6 @@ def get_majority_label(row):
 
 
 
-
 # DONT FORGET LAGAY YUNG PATH
 csv_file_path = "GUYS HINDI KO ALAM ANO PATH NG DATASET NATIN" #specify the file path
 language_prediction = pd.read_csv(csv_file_path) # Read the CSV file into a DataFrame
@@ -44,7 +45,35 @@ language_prediction.info() # displays the info lang den of our dataset
 # Create a copy to preserve the original dataset
 data = language_prediction.copy()
 
+#append the final label to the dataframe
 data["final_label"] = data.apply(get_majority_label, axis=1)
 
+# drop n/a values in final_label column
+data = data.dropna(subset=["final_label"]).copy()
+
+#dictionary kung saan istostore mga extracted na features
+sentences = {}
+
+# sorts and groups the dataset by sentence_id 
+for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("sentence_id"):
+    tokens = group["word"].astype(str).tolist() # converts the words col in to a list of strings
+    labels = group["final_label"].tolist() # converts the labels col in to a list of strings
+
+                                                            
+    sentences[sentence_id] = [(extract_features(tokens, i), labels[i]) for i in range(len(tokens))] #goes through every word in the sentence and extracts its features
+
+
+
+# # groups the dataset by sentence_id and applies the extract_features function to each group
+# for sentence_id, group in data.groupby("sentence_id", sort=False):
+
+#     # Extract features for each word in the sentence
+#     tokens = group["word"].astype(str).tolist() # converts the words in to a list of strings
+#     sentence_features = extract_features(tokens) # extract features for every word sa sentence
+
+#     for index, features in zip(group.index, sentence_features): 
+#         sentences[index] = features
+
+
 # Initialize the LabelEncoder
-encoder = LabelEncoder()
+#encoder = LabelEncoder()
