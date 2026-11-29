@@ -67,5 +67,10 @@ def extract_features(tokens, i):
 
     # Feature 11: if non-alphabetic word yung string (punctuation only)
     features["is_non_alphabetic"] = bool(word) and not any(char.isalpha() for char in word)
-    
+
+    # Feature 12: Reduplication (kakain, pupunta, araw-araw, etc.)
+    parts = lower_word.split("-")
+    features["hyphen_redup"] = len(parts) == 2 and parts[0] == parts[1]
+    features["syllable_redup"] = len(lower_word) >= 4 and lower_word[:2] == lower_word[2:4]
+
     return features
