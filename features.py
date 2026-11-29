@@ -48,15 +48,15 @@ def extract_features(tokens, i):
     filipino_starts = (
         "nag", "mag", "pag", "ipa", "ka", "ma", "na", "ng",
         "pang", "nang", "mang", "naka", "maka", "taga", "ika",
-        "napaka", "magka", "pinag")
-    filipino_endings = ("ng", "an", "hin")
+        "napaka", "magka", "pinag", "pina")
+    filipino_endings = ("ng", "an", "hin", "han", "in")
     features["fil_start"] = lower_word.startswith(filipino_starts)
     features["fil_end"] = lower_word.endswith(filipino_endings)
     
     # Feature 8: English language patterns =================================
     english_starts = ( "str", "th", "wh", "spl", "spr", "scr")
     english_endings = ("tion", "ing", "ly", "ed", "er", "ment", 
-                       "ness", "less", "ity", "ful", "able", "ive")
+                       "ness", "less", "ity", "ful", "able", "ive", "sion", "ous")
     features["start_end"] = lower_word.startswith(english_starts)
     features["eng_end"] = lower_word.endswith(english_endings)  
     
@@ -64,4 +64,8 @@ def extract_features(tokens, i):
     features["non_abakada"] = any(char in NON_ABAKADA for char in lower_word)
     
     # Feature 10: The duplicate words =================================
+
+    # Feature 11: if non-alphabetic word yung string (punctuation only)
+    features["is_non_alphabetic"] = bool(word) and not any(char.isalphabetic() for char in word)
+    
     return features
