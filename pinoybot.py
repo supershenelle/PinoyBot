@@ -69,7 +69,7 @@ if __name__ == "__main__":
 
     tokens = input("Enter a sentence: ")
     for punctuation in string.punctuation:
-        if punctuation != "'":
+        if punctuation not in ("'", "-"):
             tokens = tokens.replace(punctuation, f" {punctuation} ")
     tokens = tokens.split()
     tags = tag_language(tokens)
