@@ -65,7 +65,7 @@ def tag_language(tokens: List[str]) -> List[str]:
 
 if __name__ == "__main__":
     # Example usage
-    example_tokens = ["Love", "kita", "."]
-    print("Tokens:", example_tokens)
+
+    example_tokens = input("Enter a sentence: ").split()
     tags = tag_language(example_tokens)
     print("Tags:", tags)
