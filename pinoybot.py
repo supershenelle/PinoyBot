@@ -10,6 +10,7 @@ Model training and feature extraction should be implemented in a separate script
 
 import os
 import pickle
+import string
 from typing import List
 
 from features import extract_features, clean
@@ -66,6 +67,9 @@ def tag_language(tokens: List[str]) -> List[str]:
 if __name__ == "__main__":
     # Example usage
 
-    example_tokens = input("Enter a sentence: ").split()
-    tags = tag_language(example_tokens)
+    tokens = input("Enter a sentence: ")
+    for p in string.punctuation:
+        tokens = tokens.replace(p, f" {p} ")
+    tokens = tokens.split()
+    tags = tag_language(tokens)
     print("Tags:", tags)
