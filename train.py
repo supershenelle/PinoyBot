@@ -9,7 +9,7 @@ TRAIN.PY
 
 import numpy as np
 import pandas as pd
-from sklearn.tree import DecisionTreeClassifier 
+from sklearn.tree import DecisionTreeClassifier, plot_tree 
 from sklearn.model_selection import train_test_split #Splits the dataset into training and test sets.
 from sklearn.metrics import accuracy_score,confusion_matrix, classification_report #Evaluates the model’s accuracy
 from sklearn.preprocessing import LabelEncoder #Converts categorical labels into numeric labels
@@ -20,6 +20,7 @@ from sklearn.feature_extraction import DictVectorizer #gagamitin para maconvert 
 
 from features import extract_features, clean #Visualizes the trained decision tree
 
+import matplotlib.pyplot as plt # para lang mavisualize natin yung decision tree
 
 
 # Determine labels using majority voting 
@@ -49,6 +50,7 @@ def collect(id_list):
 # DONT FORGET LAGAY YUNG PATH
 csv_file_path = "final_dataset.csv" #specify the file path
 language_prediction = pd.read_csv(csv_file_path) # Read the CSV file into a DataFrame
+print("----------- language prediction dataset ----------------")
 language_prediction.head() # Display the first five rows of the DataFrame
 language_prediction.info() # displays the info lang den of our dataset
 
@@ -61,6 +63,9 @@ data["final_label"] = data.apply(get_majority_label, axis=1)
 # drop n/a values in final_label column
 data = data.dropna(subset=["final_label"]).copy()
 
+print("-------------- w/final label dataset -----------------")
+data.head() # Display the first five rows of the DataFrame
+data.info() # displays the info lang den of our dataset
 #dictionary kung saan istostore mga extracted na features
 sentences = {}
 # this is used for creating the table like don sa specs (mas readable). it will collect one dictionary per word
@@ -83,6 +88,7 @@ for sentence_id, group in data.sort_values(["sentence_id", "word_id"]).groupby("
         rows.append(row) # appends the row to rows 
 
 features_df = pd.DataFrame(rows) # this turns rows into a dataframe/table
+print("----------------- features table -------------------")
 print(features_df.head()) #to check if gumagana lang it just prints the dataframe
 features_df.to_csv("features_table.csv", index=False)   # save dataframe to csv file
 
@@ -124,10 +130,26 @@ y_pred = decision_tree.predict(X_test_vec)
 print(y_pred)
 
 # displays if accurate ba prediction
+print("\n--------------- model performance -----------------------")
 print("Accuracy:", accuracy_score(y_test_enc, y_pred))
 print("\nConfusion Matrix:\n", confusion_matrix(y_test_enc, y_pred))
 print("\nClassification Report:\n", classification_report(y_test_enc, y_pred, target_names=encoder.classes_))
 # note: y_test_enc nalang para it prints ENG/FI/OTH instead of its numerical equivalents 0/1/2
+
+# gets most important feature
+importances = decision_tree.feature_importances_ #gets gini 
+names = vectorizer.get_feature_names_out() #gets the column names of the features
+importance_df = pd.DataFrame({"feature": names, "importance": importances}) #creates the table
+importance_df = importance_df.sort_values("importance", ascending=False) #sort from higest to lowest importance
+print(importance_df.head(10)) #prints the top 10 most important feature
+
+
+# para mavisualize yung decision tree
+# plt.figure(figsize=(20, 8))
+# plot_tree(decision_tree, max_depth=3, feature_names=vectorizer.get_feature_names_out(), class_names=encoder.classes_, filled=True, rounded=True, fontsize=8)
+# plt.title("PinoyBot Decision Tree (Top 3 Levels)")
+# plt.savefig("tree_top.png", dpi=200, bbox_inches="tight")
+# plt.show()
 
 # pang save ng model, vectorizer, and encoder as .pkl files para maload sa pinoybot.py once i call yung tag_language
 with open("model.pkl", "wb") as f:
